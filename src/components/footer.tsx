@@ -69,19 +69,13 @@ export const Footer = () => {
             </p>
           </div>
 
-          {/* Third Column: Services */}
+          {/* Third Column: Platform */}
           <div>
-            <h3 className="font-bold text-lg mb-4">Services</h3>
-            <ul>
-              <FooterLink to="/services/interview-prep">
-                Interview Preparation
-              </FooterLink>
-              <FooterLink to="/services/career-coaching">
-                Career Coaching
-              </FooterLink>
-              <FooterLink to="/services/resume-building">
-                Resume Building
-              </FooterLink>
+            <h3 className="font-bold text-lg mb-4">Platform</h3>
+            <ul className="space-y-2">
+              <FooterLink to="/generate">Mock Interviews</FooterLink>
+              <FooterLink to="/how-it-works">How it Works ?</FooterLink>
+              <FooterLink to="/about">About Us</FooterLink>
             </ul>
           </div>
 

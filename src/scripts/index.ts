@@ -1,4 +1,5 @@
 import {
+  ChatSession,
   GoogleGenerativeAI,
   HarmCategory,
   HarmBlockThreshold,
@@ -37,7 +38,7 @@ const safetySettings = [
   },
 ];
 
-let internalSession: any = null;
+let internalSession: ChatSession | null = null;
 try {
   const model = genAI.getGenerativeModel({ model: preferredModel });
   internalSession = model.startChat({ generationConfig, safetySettings });

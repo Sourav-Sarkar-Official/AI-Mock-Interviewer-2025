@@ -4,15 +4,11 @@ export const MainRoutes = [
     href: "/",
   },
   {
-    label: "Contact Us",
-    href: "/contact",
+    label: "How it Works ?",
+    href: "/how-it-works",
   },
   {
     label: "About Us",
     href: "/about",
-  },
-  {
-    label: "Services",
-    href: "/services",
   },
 ];

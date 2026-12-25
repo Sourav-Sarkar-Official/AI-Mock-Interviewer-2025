@@ -26,11 +26,16 @@ import { chatSession } from "@/scripts";
 import {
   addDoc,
   collection,
+  deleteDoc,
   doc,
+  getDocs,
+  query,
   serverTimestamp,
   updateDoc,
+  where,
 } from "firebase/firestore";
 import { db } from "@/config/firebase.config";
+import Modal from "./modal";
 
 interface FormMockInterviewProps {
   initialData: Interview | null;
@@ -58,6 +63,8 @@ export const FormMockInterview = ({ initialData }: FormMockInterviewProps) => {
 
   const { isValid, isSubmitting } = form.formState;
   const [loading, setLoading] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [openDeleteModal, setOpenDeleteModal] = useState(false);
   const navigate = useNavigate();
   const { userId } = useAuth();
 
@@ -174,6 +181,44 @@ export const FormMockInterview = ({ initialData }: FormMockInterviewProps) => {
     }
   };
 
+  const onDelete = async () => {
+    if (!initialData?.id) return;
+
+    try {
+      setDeleting(true);
+
+      // Delete any saved answers linked to this interview
+      if (userId) {
+        const answersQuery = query(
+          collection(db, "userAnswers"),
+          where("userId", "==", userId),
+          where("mockIdRef", "==", initialData.id)
+        );
+        const answersSnap = await getDocs(answersQuery);
+        await Promise.all(
+          answersSnap.docs.map((answerDoc) => deleteDoc(answerDoc.ref))
+        );
+      }
+
+      // Delete the interview document itself
+      await deleteDoc(doc(db, "interviews", initialData.id));
+
+      toast("Deleted..!", {
+        description: "Mock Interview deleted successfully...",
+      });
+
+      setOpenDeleteModal(false);
+      navigate("/generate", { replace: true });
+    } catch (error) {
+      console.log(error);
+      toast.error("Error..", {
+        description: "Failed to delete interview. Please try again later.",
+      });
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   useEffect(() => {
     if (initialData) {
       form.reset({
@@ -187,6 +232,36 @@ export const FormMockInterview = ({ initialData }: FormMockInterviewProps) => {
 
   return (
     <div className="w-full flex-col space-y-4">
+      <Modal
+        title="Delete Mock Interview?"
+        description="This action cannot be undone. This will permanently delete this mock interview and any associated answers."
+        isOpen={openDeleteModal}
+        onClose={() => !deleting && setOpenDeleteModal(false)}
+      >
+        <div className="pt-6 space-x-2 flex items-center justify-end w-full">
+          <Button
+            type="button"
+            disabled={deleting}
+            variant={"outline"}
+            onClick={() => setOpenDeleteModal(false)}
+          >
+            Cancel
+          </Button>
+          <Button
+            type="button"
+            disabled={deleting}
+            variant={"destructive"}
+            onClick={onDelete}
+          >
+            {deleting ? (
+              <Loader className="w-4 h-4 animate-spin" />
+            ) : (
+              "Delete"
+            )}
+          </Button>
+        </div>
+      </Modal>
+
       <CustomBreadCrumb
         breadCrumbPage={breadCrumpPage}
         breadCrumpItems={[{ label: "Mock Interviews", link: "/generate" }]}
@@ -196,7 +271,15 @@ export const FormMockInterview = ({ initialData }: FormMockInterviewProps) => {
         <Headings title={title} isSubHeading />
 
         {initialData && (
-          <Button size={"icon"} variant={"ghost"}>
+          <Button
+            type="button"
+            size={"icon"}
+            variant={"ghost"}
+            disabled={loading || deleting}
+            onClick={() => setOpenDeleteModal(true)}
+            aria-label="Delete interview"
+            title="Delete interview"
+          >
             <Trash2 className="min-w-4 min-h-4 text-red-500" />
           </Button>
         )}
